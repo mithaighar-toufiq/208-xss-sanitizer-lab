@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>208 XSS Sanitizer Lab - Cybersecurity</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 64 64" aria-label="Shield and code logo"><path d="M32 4l22 8v16c0 15-9 26-22 32C19 54 10 43 10 28V12z" fill="#052e16" stroke="#22c55e" stroke-width="3"/><path d="M24 24l-7 8 7 8M40 24l7 8-7 8" fill="none" stroke="#bbf7d0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><p class="kicker">Project 208 - Cybersecurity</p><h1>XSS Sanitizer Lab</h1>
+<p class="sub">See how cross-site scripting payloads work, then neutralize them with a real allow-list HTML sanitizer. Nothing you type here can execute.</p></div>
+</header>
+<main>
+<section class="card">
+<h2>1. The three kinds of XSS</h2>
+<div class="cols">
+<div class="mini"><h3>Stored XSS</h3><p>The payload is saved on the server (a comment, a profile name) and runs in every visitor's browser. The most dangerous kind.</p></div>
+<div class="mini"><h3>Reflected XSS</h3><p>The payload rides in a link and the page reflects it straight back into the HTML. The victim has to click the crafted link.</p></div>
+<div class="mini"><h3>DOM XSS</h3><p>The page's own JavaScript takes untrusted data and writes it into the DOM unsafely, for example with innerHTML. The server may never see the payload.</p></div>
+</div>
+<p class="note">Common root cause in all three: untrusted text is treated as HTML code instead of plain text. The fixes are output encoding, safe DOM APIs, and allow-list sanitizing when rich text is truly needed.</p>
+</section>
+
+<section class="card">
+<h2>2. Try a payload</h2>
+<div class="row" id="payloadBtns"></div>
+<textarea id="input" rows="5"></textarea>
+<div class="row"><button id="runBtn" class="primary">Sanitize and compare</button>
+<button id="safeBtn">Load safe rich text example</button></div>
+<p id="msg" class="msg" role="status"></p>
+</section>
+
+<section class="cols2">
+<div class="card dangerCard"><h2>Vulnerable rendering (sandboxed)</h2>
+<p class="note">Shown inside an iframe with sandbox and no script permission, so the markup renders but scripts and event handlers cannot run. On a real vulnerable site, this is where the attack would fire.</p>
+<iframe id="vulnFrame" sandbox="" title="Sandboxed vulnerable rendering preview"></iframe>
+<h3>What the browser received</h3><pre id="beforeCode"></pre></div>
+<div class="card safeCard"><h2>After sanitizing</h2>
+<p class="note">The same input passed through the allow-list sanitizer below, then rendered. Safe formatting survives, active content is gone.</p>
+<div id="afterRender" class="renderBox"></div>
+<h3>Sanitized HTML</h3><pre id="afterCode"></pre>
+<p id="removedInfo" class="note"></p></div>
+</section>
+
+<section class="card">
+<h2>3. How the sanitizer decides</h2>
+<p><b>Allowed tags:</b> <span id="allowedTags" class="mono"></span></p>
+<p><b>Allowed attributes:</b> href and title on links only, and href must start with http:, https:, mailto:, / or #.</p>
+<p><b>Removed completely:</b> script, style, iframe, object, embed, form, svg, math and similar active elements, plus every on* event handler and style attribute. Other unknown tags are unwrapped so their text survives.</p>
+<button id="corpusBtn" class="primary">Run the payload test corpus</button>
+<div class="tableWrap"><table><thead><tr><th>#</th><th>Payload (escaped)</th><th>Sanitized output (escaped)</th><th>Result</th></tr></thead>
+<tbody id="corpusBody"><tr><td colspan="4">Not run yet.</td></tr></tbody></table></div>
+<p id="corpusSummary" class="note"></p>
+</section>
+
+<section class="card"><h2>4. Safe-coding checklist</h2>
+<ul class="check" id="checklist">
+<li><label><input type="checkbox"> Prefer textContent over innerHTML for untrusted text</label></li>
+<li><label><input type="checkbox"> Encode output for its context: HTML, attribute, URL and JavaScript are different</label></li>
+<li><label><input type="checkbox"> If rich text is required, sanitize with a maintained allow-list library (for example DOMPurify)</label></li>
+<li><label><input type="checkbox"> Validate URLs by protocol allow-list, never by blocking the word javascript alone</label></li>
+<li><label><input type="checkbox"> Add a Content-Security-Policy header as a second layer of defense</label></li>
+<li><label><input type="checkbox"> Set HttpOnly on session cookies so scripts cannot read them</label></li>
+<li><label><input type="checkbox"> Test with a payload corpus in CI, not just by eye</label></li>
+</ul>
+<p id="checkProgress" class="note"></p></section>
+</main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script>
+</body></html>
